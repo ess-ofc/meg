@@ -52,12 +52,6 @@ clearbss() {
 }
 
 static void
-initser(u64 adr, u64) {
-	if(serial == nil)
-		serial = (void *) adr;
-}
-
-static void
 getcells(
    fdt_tok *t,
    str nm,
@@ -163,17 +157,10 @@ analynod(
 
 static void
 analysefdt(fdt_hdr *h) {
-	fdt_tok *t;
-
 	if(fdt_set(h))
 		panic("invalid fdt");
 
 	analynod(h, nil, 0, 0);
-
-	t = fdt_gettok("/aliases");
-	if(t != nil) {
-		size
-	}
 }
 
 [[noreturn]]

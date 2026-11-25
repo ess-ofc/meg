@@ -50,14 +50,14 @@ kind.
 The language have some reserved identifiers
 reserved as keywords, as follows
 
-|         |        |           |
-|---------|--------|-----------|
-| `and`   | `else` | `of`      |
-| `break` | `fall` | `or`      |
-| `case`  | `for`  | `restate` |
-| `const` | `goto` | `use`     |
-| `def`   | `if`   |           |
-| `defer` | `let`  |           |
+|         |         |           |
+|---------|---------|-----------|
+| `and`   | `else`  | `let`     |
+| `break` | `fall`  | `of`      |
+| `case`  | `false` | `or`      |
+| `const` | `for`   | `resate`  |
+| `def`   | `goto`  | `true`    |
+| `defer` | `if`    | `use`     |
 
 Kewords can not be used as an identifier token,
 therefore can not be used to identify
@@ -522,45 +522,43 @@ anonymous.
 **Syntax**
 
 | _function-declarator_:
-|         _visibility-identifier_ `(` _object-declarator-list_~opt~ `)` type
-|         _visibility-identifier_ `(` _object-declarator-list_~opt~ `)` type~opt~ _function-body_
+|         _visibility-identifier_ `(` _object-declarator-list_~opt~ `)` _function-specifiers_
+
+| _function-specifiers_:
+|         _function-body_
+|         `:` _type_ _function-body_
 
 | _function-body_:
-|         _statement-block_
+|         `{` _statement-list_ `}`
 
-From the syntax, the first alternative is a
-declaration syntax; the second is the function
-definition syntax.
+| _block_
 
 **Semantics**
 
-A function is, in practice, a functional object
-for a functional expression. This function can be
-called and its executable data initialised and
-executed. A function must have its own scope, in
-where the parameters will be declared and the
-result type and statements will be analysed. A
-function must have a type of category functional,
-in where the parameters are the object enclosed
-in parentheses and the result type is the one
-after the parentheses.
+Functions are objects that has a type is of
+functional categorty, where the functional
+parameters are the objects declared inside
+parentheses and the funtional result type is
+specified after `:`.
 
-A function declaration declares a function that
-must be provided externally at link-time. The
-linker should guaratee that two or more functions
-don't refers to the same executable data.
+The function body consists of a list of
+statement that, in all control paths of their
+execution, must terminate in a result statement.
+All result statements must resutl in value of the
+function result type. The function body will be
+the functional data that the function
+represents.
 
-A function definition defines a function directly
-in the current unit. It must have a statement
-block that will be the function executable
-data, which is executed every time that the
-function is called. The type may be omitted and
-the compiler will infer the function result type.
+If the function does not a have a body, it is an
+external function and its defintion must be
+provided at link-time. The linker must guarantee
+that two or more functions have the same
+definition in the output executable.
 
-As a special behaviour, if the first parameter of
-a function is of a type or is a pointer to a type
-defined same unit that the function, then this
-function is a method of that type.
+As a special behaviour, if the first parameter
+type is a pointer to a type defined in the same
+unit that the function, the function is a method
+of that type.
 
 Example
 
@@ -581,8 +579,8 @@ $ get(a: *Age) {
 **Syntax**
 
 | _object-declarator_:
-|         _visibility-identifier_ `:` _type_ _initialiser_~opt~
-|         _visibility-identifier_ `:` _initialiser_
+|         _identifier_ `:` _type_ _initialiser_~opt~
+|         _identifier_ `:` _initialiser_
 
 | _initialiser_:
 |         `=` _expression_
@@ -599,8 +597,9 @@ omitted, the compiler then should infer the
 object type.
 
 When the object has no initialiser, the type
-initialiser value will be accepted as the initial
-or parcially initial value of the object.
+initialiser, if any, value will be accepted as
+the initial or parcially initial value of the
+object.
 
 ### Units
 
@@ -611,49 +610,66 @@ or parcially initial value of the object.
 |         _identifier_ _identifier_~opt~ _subunits_~opt~
 
 | _subunits_:
-|         `{` _unit-declarator-list `}`
+|         `{` _unit-declarator-list_ `}`
 
 | _unit-declarator-list_:
 |         _unit-declarator_
 |         _unit-declarator_ `,` _unit-declarator-list_
 
-From the syntax, the first alternative is the
-unit definition syntax; the second is the unit
-declaration syntax.
-
 **Semantics**
 
-An unit definition specifies a path to a source
-file that will be included in the code base. This
-source file must always be compiled before the
-units that depend on it. The same source file may
-not be redefined as another unit in the base.
+The unit identifier followed by a string is an
+unit declaration. It declares an unit where the
+definition is source file in the path specified
+in the string. The same source file may not be
+the definition of other source files. Units that
+depends in a source file must be compiled before
+it.
 
-An unit declaration declares an existing unit
-and, if dependent units do use it (as using dot
-operator like `unit.func()`), it will be marked
-as dependency of the current unit. The unit will
-be declared with the second identifier, if any,
-otherwise, its identifier will be the first.
-
-Both definition and declaration may have subunit
-declarations. Per example, let the unit A have
-the subunits B and C, you can declare B and A in
-the current unit. An unit that is not used and
-have no subunits declared must not be impored or
-the compilation will fail. Every declaration that
-is said to be a subunit of an unit X must be
-declared in X.
+An unit declarator that consists only of one or
+two identifiers is an unit declaration. It
+declares an unit defined somewhere. The second
+identifier is the true identfier of the unit
+being declared and the second is the identifier
+with which the unit will be declared in this self
+unit.
 
 Example
 
 ```Meg
+use name toolongname \\ declares 'toolongname' as 'name'
+```
+
+An unit may subunits, that is, it is possible to
+declare an unit that is defined inside a declared
+unit. Sub units are declared in an unit
+declarator list that inside braces after the
+declaration of the parent unit.
+
+Before the compilation of a source file, the
+compiler must declare the `self` unit, that will
+contain all declarations of the unit being
+compiled. Define an unit named `self` is the ok,
+it will overlap the `self` that the compiler
+declares, but all declarations of the source file
+is will not be declared inside it.
+
+Example
+
+```Meg
+\ main.meg \
 use {
-   file "file.meg" \\ Defining file.
-   supreme { \\ Using the sub-units of supreme. 
-      tool \\ Declaring external unit.
-      longToolName lngTool \\ External with alias
-   }
+   util "util.meg"
+}
+
+\ util.meg \
+auxiliary() {
+   ...
+}
+
+$ utility() {
+   self.auxiliary() \\ the same as simply auxiliary().
+   ...
 }
 ```
 
@@ -1235,11 +1251,12 @@ resulting array).
 
 | _statement_:
 |         _result-statement_
+|         _case-statement_
 |         _if-statement_
 |         _for-statement_
 |         _labeled-statement_
 |         _break-statement_
-|         _continue-statement_
+|         _restate-statement_
 |         _defer-statement_
 |         _goto-statement_
 |         _assignment-statement_
@@ -1284,14 +1301,91 @@ f(x: i32) { \\ does not have a type
 }
 ```
 
+### Case Statement
+
+**Syntax**
+
+| _case-statement_:
+|         `case` _case-test_ `{` _case-arm-list_ `}`
+|         `case` `{` _case-arm-list_ `}`
+
+| _case-test_:
+|         _expression_
+|         _init-statement_ `,` _expression_
+
+| _case-arm-list_:
+|         _case-arm_
+|         _case-arm_ `,` _case-arm-list_
+
+| _case-arm_:
+|         _case-test_ `=>` _statement_
+|         `else` _statement_
+
+**Semantics**
+
+A case statement may compare the result of an
+expression to several constant expressions or
+evaluate several conditionals.
+
+If the test expression is present after `case`,
+it is a match case. It will compare its value
+with the test value of all case arms and, if the
+value equals to the arm test value, the statement
+of the arm will be executed. In this case, all
+arms must have a constant expression in the test
+expression.
+
+Example
+
+```Meg
+f(x: i32) {
+   case x {
+      0 => print("0")
+      1 => print("1")
+      2 => print("2")
+      else print("?")
+   }
+}
+```
+
+If the test value is not present, it is a test
+case. It will evaluate the test value of all case
+arms that may be a non-constant and its type must
+be of boolean category. The expressions are
+evaluated in the order that they appear in code,
+the first that results in `true` will have its
+statement executed.
+
+Example
+
+```Meg
+f(x: i32) {
+   case {
+      x == 10 => print("10")
+      x == 30 => print("20")
+      else {
+         print("good luck next time")
+      }
+   }
+}
+```
+
+Note that the case test expression may have an
+initialiser statement, if it is present, but the
+test expression is not, the statement is a test
+case. The arms also may have an initialiser
+statement, but it is only executed when the arm
+is being tested (in a test statement, in match
+statement it is executed when the arm matched).
+
 ### If Statement
 
 **Syntax**
 
 | _if-statement_:
-|         `if` _conditional_ _conditional-body_
+|         `if` _evaluable_ _conditional-body_
 
-| _conditional_:
+| _evaluable_:
 |         _expression_
 |         _init-statement_ `,` _expression_
 
@@ -1329,7 +1423,7 @@ will be executed.
 |         `for` _for-header_~opt~ _conditional-body_
 
 | _for-header_:
-|         _conditional_ _post-statement_~opt~
+|         _evaluable_ _post-statement_~opt~
 
 | _post-statement_:
 |         `,` _statement_
@@ -1387,23 +1481,35 @@ with label. It breaks the enclosing for or case
 statement that have the label specified by the
 identifier.
 
-### Continue Statement
+### Restate Statement
 
 **Syntax**
 
 | _continue-statement_:
-|         `continue`
-|         `continue` _identifier_
+|         `restate`
+|         `restate` _identifier_
 
 **Semantics**
 
-It ends the round of the innermost enclosing for
-or case statement.
+It ends the round or re-executes the innermost
+enclosing for or case statement, respectively.
 
-`continue` followed by an identifier is a
-continue with label statement. It ends the round
-of the enclosing for or case statement that have
-the label specified by the identifier.
+`restate` followed by an identifier is a restate
+with label statement. It have the same behaviour,
+but for the enclosing for or case statement that
+that labeled with the specified label.
+
+### Fall Statement
+
+**Syntax**
+
+| _fall-statement_:
+|         `fall`
+
+**Semantics**
+
+It executes the statement of the case arm after
+the innermost enclosing case arm.
 
 ### Defer Statement
 
@@ -1500,6 +1606,7 @@ this statement is.
 
 Example
 
+```Meg
 func() {
    y := x \\ error: x is uninitialised
 
@@ -1509,6 +1616,7 @@ func() {
    x: i32 = 10 \\ x is 10
    y = 10 \\ y is 10
 }
+```
 
 ### Expression Statement
 
