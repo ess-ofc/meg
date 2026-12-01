@@ -15,7 +15,7 @@ format:
     fontsize: 12pt
 ---
 
-Last modification: 24.11.2026
+Last modification: 25.11.2026
 
 # Lexical Elements
 
@@ -40,6 +40,8 @@ of a comment is ignored.
 |         ID_Start
 |         _identifier_ ID_Continue
 
+**Semantics**
+
 An identifier is a sequence of character, that
 may be used to identify functions, variables,
 units, constants and types, and some other token
@@ -50,14 +52,14 @@ kind.
 The language have some reserved identifiers
 reserved as keywords, as follows
 
-|         |         |           |
-|---------|---------|-----------|
-| `and`   | `else`  | `let`     |
-| `break` | `fall`  | `of`      |
-| `case`  | `false` | `or`      |
-| `const` | `for`   | `resate`  |
-| `def`   | `goto`  | `true`    |
-| `defer` | `if`    | `use`     |
+|         |         |            |
+|---------|---------|------------|
+| `and`   | `else`  | `let`      |
+| `break` | `fall`  | `of`       |
+| `case`  | `false` | `or`       |
+| `const` | `for`   | `restate`  |
+| `def`   | `goto`  | `true`     |
+| `defer` | `if`    | `use`      |
 
 Kewords can not be used as an identifier token,
 therefore can not be used to identify
@@ -75,9 +77,6 @@ remains reserved.
 |         `0b` _binary-sequence_
 |         `0o` _octal-sequence_
 |         `0x` _hexadecimal-sequence_
-
-| _unsigned-integer_:
-|         integer `u`
 
 | _decimal-sequence_:
 |         _decimal-digit_
@@ -110,6 +109,13 @@ remains reserved.
 
 > Note that hexadecimal digits must be written in
 > lowercase.
+
+## Unsigned Integer Constant
+
+**Syntax**
+
+| _unsigned-integer_:
+|         _integer_ `u`
 
 **Semantics**
 
@@ -146,6 +152,18 @@ literal that is used in expressions.
 Hexadecimal floating constants expoenent part is
 always based on base 2. Per example, `0x1.8E3` is
 equivalent to $1.5 \times 2^{3}$.
+
+## Boolean Constant
+
+**Syntax**
+
+| _boolean_: one of
+|         `true false`
+
+**Semantics**
+
+Represents a boolean value, where, obviously,
+`true` is true and `false`is false.
 
 ## Rune Constant
 
@@ -260,10 +278,11 @@ token is
 - one of `} ] ) _ ++ -- .`;
 - an _identifier_;
 - an _integer_;
+- an _unsigned integer_;
 - a _floating_;
 - a _rune_;
 - a _string_; or
-- a `break` or `continue` keyword.
+- a `break`, `restate` or `fall` keyword.
 
 # Syntax
 

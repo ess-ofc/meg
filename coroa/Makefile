@@ -13,7 +13,7 @@ CFLAGS =\
 	-Wextra\
 	-ggdb
 
-LFLAGS :=\
+LFLAGS =\
 	-T linker.ld\
 	-nostdlib\
 	-static

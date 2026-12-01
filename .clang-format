@@ -14,7 +14,7 @@ AllowAllArgumentsOnNextLine: true
 AllowAllParametersOfDeclarationOnNextLine: false
 AllowBreakBeforeNoexceptSpecifier: Never
 AllowShortBlocksOnASingleLine: Empty
-AllowShortCaseExpressionOnASingleLine: true
+AllowShortCaseExpressionOnASingleLine: false
 AllowShortCaseLabelsOnASingleLine: false
 AllowShortCompoundRequirementOnASingleLine: true
 AllowShortEnumsOnASingleLine: false
@@ -69,7 +69,6 @@ BreakStringLiterals: false
 BreakTemplateDeclarations: true
 ColumnLimit: 40
 CompactNamespaces: false
-ContinuationIndentWidth: 3
 ConstructorInitializerIndentWidth: 3
 Cpp11BracedListStyle: true
 EmptyLineAfterAccessModifier: Never
