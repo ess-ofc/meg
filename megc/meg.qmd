@@ -390,14 +390,34 @@ false, the other bits must be 0.
 
 ### Pointer Category
 
-The pointer category has only one parameter, the
-type of the object for which it points. A pointer
-stores the memory address of the object for which
-it points. A object of a type of this category
-may not have its memory address taken. Any type
-of this category have a fixed size of memory,
-which is defined as the same size of a memory
-address of the targeting CPU.
+The pointer category has two parameters, the
+pointee type (that is, the type of the objects
+for which it can point) and the mutability.
+
+A type of this category must have size and
+alignment equal to the size of the target
+architeture memory addresses.
+
+A pointer is an object of a type of this category
+that stores the memory address of another object.
+The address must always be aligned as specified
+by the pointee type alignment.
+
+Convertions are only allowed between unsigned
+integers with the same size that a memory address
+or between pointers, as long as the source
+pointee type has the size and aligment equal or
+less to the destination pointee type.
+
+Convertions between pointers, where the source
+pointer mutability parameter is false and the
+destination pointer mutability parameter is true,
+are not allowed. 
+
+Accessing the object pointed by a pointer is
+dereferenciation. It results in the pointed
+object, which is, only if the mutability
+parameter is true, mutable.
 
 ### Functional Category
 
@@ -486,84 +506,86 @@ statement and type. Also, there are two kinds of
 list: scope, chain and block, for declarations,
 expressions and statements respectivelly.
 
-## Types
+## Hints
 
 **Syntax**
 
-| _type_:
-|         _expression-type_
-|         _pointer-type_
-|         _functional-type_
-|         _structural-type_
-|         _array-type_
+| _hint_:
+|         _expression-hint_
+|         _pointer-hint_
+|         _functional-hint_
+|         _structural-hint_
+|         _array-hint_
 
 **Semantics**
 
-Results in a type, which is used to explicit
-declare the type of a declaration.
+A hint results in a type, which is used to
+explicit declare the type of a declaration.
 
-## Expression Type
+### Expression
 
 **Syntax**
 
-| _expression-type_:
-|         _prefix-expression_
-
-The expression must be of category type.
+| _expression-hint_:
+|         _postfix-expression_
 
 **Semantic**
 
-The resultant type will be the result of the
-expression.
+The expression must be of a type of the type
+category and the resultant type will be the
+represented type of the hint. Of course, the
+expression result must be known at compile-time.
 
-## Pointer Type
+### Pointer
 
 **Syntax**
 
 | _pointer-type_:
-|         `*` _type_~opt~
+|         `&` _hint_~opt~
+|         `$` _hint_~opt~
+
+The first alternative is a immutable pointer and
+the second is a mutable pointer.
 
 **Semantics**
 
-Results in type of the category pointer where,
-the pointee type is the type after `*`. When the
-type is omitted, the compiler should infer.
+Both alterntives result in a type of the pointer
+category, where the pointee type is represented
+by the hint after `&` or `$`.
 
-Example
+For an immutable pointer, the resultant type wilĺ
+have the mutability parameter as false; for
+mutable pointer, the mutability parameter as
+true.
 
-```Meg
-p2: *, \\ error: expected type.
-p2: * = &obj \\ ok: p2 : *i32.
-p3: *i32 \\ ok: uninitiaised pointer of type i32.
-```
-
-## Functional Type
+## Functional
 
 **Syntax**
 
-| _functional-type_:
+| _functional-hint_:
 |         `(` _object-declarator-list_~opt~ `)` _type_~opt~
 
 **Semantics**
 
-Results in a type of the category functional,
+It represents a type of the category functional,
 where the functional parameters are the objects
-in thelist enclosed in parentheses and the result
-type is the type after the `)`.
+in the list enclosed in parentheses and the
+result type is the represented by the hint after
+the `)`.
 
-When the functional result type is omitted, the
-compiler should infer.
+When the functional result type hint is omitted,
+the compiler should infer.
 
-## Structural Type
+## Structural
 
 **Syntax**
 
-| _structural-type_:
+| _structural-hint_:
 |         `{` _object-declarator-list_~opt~ `}`
 
 **Semantics**
 
-Results in a type of the category structural,
+It represents a type of the category structural,
 where the fields are the objects declared in the
 list enclosed in braces.
 
@@ -576,9 +598,10 @@ list enclosed in braces.
 
 **Semantics**
 
-Results in a type of the array, where the size
-expression is the one eclosed in brackets and
-the array elements type is the one after `]`.
+It represents a type of the array category, where
+the size expression is the one eclosed in 
+brackets and the array elements type is the type
+represented by the hint after `]`.
 
 If the array elements type is omitted, the
 compiler should infer.
@@ -598,7 +621,7 @@ compiler should infer.
 |         `def` `{` _type-declarator-list_ `}`
 
 | _visibility-identifier_:
-|         `$`~opt~ _identifier_
+|         `.`~opt~ _identifier_
 
 | _declaration-list_:
 |         _declaration_
@@ -607,10 +630,9 @@ compiler should infer.
 A declaration is a declarator or a list of
 declarators of the same kind.
 
-Declarators may be public to another units if the
-token `$` is present before its identfier;
-Otherwise it is private and its type is
-anonymous.
+Declarators may be public to another units if `.`
+is present before its identfier; Otherwise it is
+private and its type is anonymous.
 
 ### Functions
 
@@ -625,8 +647,6 @@ anonymous.
 
 | _function-body_:
 |         `{` _statement-list_ `}`
-
-| _block_
 
 **Semantics**
 
@@ -664,7 +684,7 @@ def Age: i32
   type Age, which is defined
   here, get is a method for
   Age. \
-$ get(a: *Age) {
+. get(a: &Age) {
    => i32(*a)
 }
 ```
@@ -762,7 +782,7 @@ auxiliary() {
    ...
 }
 
-$ utility() {
+. utility() {
    self.auxiliary() \\ the same as simply auxiliary().
    ...
 }
@@ -1095,7 +1115,7 @@ expression, such declaration may not be an unit.
 
 where _op_ is one of
 
-| `! + - & *`
+| `! + - & $ *`
 
 **Semantics**
 
@@ -1112,17 +1132,18 @@ category integer or floating. In the expression
 `+E`, the result is always `E`; in `-E`, the
 result is equivalent to zero minus `E`.
 
-For `&`, the operand type must be of any category
-except of functional, pointer, unit and type and
-the operand must be an addressable expression
-(that is, an identifier, dot, pointer indirection
-or array subscripting expression). In `&E`, the
-result is the memory address of the object
-designated by `E`.
+For `&` and `$`, the operand type must be of any
+category except of functional, pointer, unit and
+type and the operand must be an addressable
+expression (that is, an identifier, dot, pointer
+indirection or array subscripting expression).
+The reuslt is the memory address of the operand
+but `&` results in a immutable pointer and `$`
+results in a mutable pointer.
 
 For `*`, the operand type must be of pointer
-category. The result `*E` is the designation of
-the object pointed by `E`.
+category. The result is the dereferenciation of
+operand.
 
 ### Multiplicative Expressions
 

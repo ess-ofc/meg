@@ -38,5 +38,3 @@
 %%
 
 self:
-   decl_list_opt {
-	}
