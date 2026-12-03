@@ -82,6 +82,32 @@ struct loc {
 	u32 l, c;
 };
 
+enum typek {
+	TNONE,
+	TINT,
+	TUINT,
+	TFLT,
+	TBOOL,
+	TPTR,
+	TFUNC,
+	TSTRUC,
+	TARRAY,
+	TUNIT,
+	TTYPE
+};
+
+struct type {
+	typek k;
+	loc l;
+
+	expr *e;  // results in the type
+	size sz;
+	type *ty;
+	scop *sc;
+	expr *ne;
+	i32 n;	// 0 for dynamic arrays
+};
+
 /* meg.c */
 
 extern bool flag[256];

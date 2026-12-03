@@ -4,18 +4,18 @@
  */
 
 %{
-   #include "meg.h"
+	#include "meg.h"
 %}
 
 %start self
 
 %union {
-   item* i;
-   i64 li;
-   u64 lu;
-   f64 lf;
-   rune lr;
-   str ls;
+	item* i;
+	i64 li;
+	u64 lu;
+	f64 lf;
+	rune lr;
+	str ls;
 }
 
 /* Identifier */
@@ -38,3 +38,5 @@
 %%
 
 self:
+   decl_list_opt {
+	}

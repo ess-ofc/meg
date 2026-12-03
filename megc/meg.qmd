@@ -284,6 +284,200 @@ token is
 - a _string_; or
 - a `break`, `restate` or `fall` keyword.
 
+# Concepts
+
+## Magic Scope
+
+The magic scope has declarations that are not
+inside any unit. These declarations are common
+declarations, but may not have any special
+behaviour or treatment by the compiler, except
+that they are declared by the compiler in the
+magic scope.
+
+The magic scope may not have functions, not even
+in the future. Note that declarations are not
+built-in, compilers are strongly descouraged to
+implement builtin-in declarations.
+
+The following types must be declared in the magic
+scope
+
+- “i08” as a type of the integer category, where
+  the size parameter is 1;
+- “i16” as a type of the integer category, where
+  the size parameter is 2;
+- “i32” as a type of the integer category, where
+  the size parameter is 4;
+- “i64” as a type of the integer category, where
+  the size parameter is 8;
+- “u08” as a type of the unsigned integer
+  category, where the size parameter is 1;
+- “u16” as a type of the unsigned integer
+  category, where the size parameter is 2;
+- “u32” as a type of the unsigned integer
+  category, where the size parameter is 4;
+- “u64” as a type of the unsigned integer
+  category, where the size parameter is 8;
+- “bool” as a type of the boolean category;
+- “unit” as a type of the unit category;
+- “type” as type of the type category;
+- “size” as a type of the unsigned integer category
+  where the size parameter is the same of a type
+  of category pointer; and
+- “rune” as a type of the unsigned integer
+  category where the definition is equivalent to
+  `u32`;
+- “str” as a type of the structural category
+  where the definition is equivalent to
+  `{len: size, ptr: &[len]u08}`.
+
+## Unit
+
+The definition of an unit is always a source file
+that must be defined by another unit or,
+exceptionally for the supreme unit, in the magic
+scope.
+
+An unit can use other units declaring or defining
+them. However, an unit is being used if it is
+mentioned in the source code.
+
+Let A be an unit, each unit that A uses is a
+dependency, and the dependencies of that unit are
+indirect dependencies of A too. A may not depend,
+directly or indirectly, on itself, else is a
+ciclic dependency.
+
+Before compiling an unit, the compiler must
+declare an itself as “self” and, if it is not the
+supreme unit, declare its parent as “super”.
+
+## Types
+
+A type defines the property of a sized memory
+region. Every type has category that specifies
+all the properties that an object of it can have.
+A category may have parameters that defines how
+the type will behave, with constraints of the
+property. Each category is defined in following
+sections.
+
+### Integer Category
+
+The integer category has one parameter, its size
+of memory in bytes, the limit is 8 bytes. One bit
+must be the integer signal, which says if the
+integer is positive or negative.
+
+### Unsigned Integer Category
+
+Unsigned integer is an integer without the signal
+bit.
+
+### Floating Category
+
+The floating category has one parameter, its size
+of memory in bytes that must be 2, 4 or 8. It
+must follow IEEE 754 standard.
+
+### Boolean Category
+
+Have only two possible values: true and false. It
+always have only 1 byte of memory size, the less
+significant bit must be 1 for true and 0 for
+false, the other bits must be 0.
+
+### Pointer Category
+
+The pointer category has only one parameter, the
+type of the object for which it points. A pointer
+stores the memory address of the object for which
+it points. A object of a type of this category
+may not have its memory address taken. Any type
+of this category have a fixed size of memory,
+which is defined as the same size of a memory
+address of the targeting CPU.
+
+### Functional Category
+
+This category has two parameters: the function
+parameter list scope and the functional result
+type that must be analysed in the same scope
+that the parameters. A functional stores the
+memory address of any compatible executable code
+data.
+
+The fuctional parameters are objects initialised
+before the executable data being actually
+executed. The functional result type is the type
+of the object that the executable data can
+compute and in which result.
+
+Any type of this category have a fixed size of
+memory, which is known and defined by the
+compiler when generating the object.
+
+A type of this category may not be the type of
+anyone of the parameters or be the functional
+result type.
+
+### Structural Category
+
+Stuctural is a set of zero or more object that
+constitutes another object. It has one parameter,
+the structural field list scope.
+
+The structural field list scope is a list of
+objects, that must have their value defined to
+the object be considered initialised. The size
+of a structural type is defined based on the size
+of the fields and their alignment. The order of
+the fields must not be changed during the object
+generation.
+
+A type of this category may not be the type of
+anyone of the parameters.
+
+### Array Category
+
+This category has two parameters: a size
+expression, which contains its size independently
+if the expression is variable or not; the objects
+type. Let the size expression be _n_ and the
+array type be _t_.
+
+An array is a contiguos sequence of _n_ of type
+_t_. The size of the array is $n \times size
+of t$, if the result of _n_ is variable and
+unknown at compile-time the array size is
+undeterminated and an object with this type is
+not allowed.
+
+A type of this category may not contain itself as
+the second parameter.
+
+### Unit Category
+
+This category has no parameters, it stores the
+memory address of an internal structure of the
+compiler that contains metadata of an unit. The
+address of an object of a type of this category
+may not be taken. All types of this category have
+the same memory size that the targeting CPU
+memory address.
+
+### Type Category
+
+This category has no parameters, it stores the
+memory address of an internal structure of the
+compiler that contains metadata of a type. The
+address of an object of a type of this category
+may not be taken and the type for which it points
+may not be of this category. All types of this
+category have the same memory size that the
+targeting CPU memory address.
+
 # Syntax
 
 The Meg Programming Language sintax consists of
@@ -307,124 +501,6 @@ expressions and statements respectivelly.
 
 Results in a type, which is used to explicit
 declare the type of a declaration.
-
-### Type Categories
-
-> Wioo be moved to another section.
-
-A type category is a set of properties that a
-type have. All the properties that the language
-have are the following ones
-
-#### Integer
-
-The integer category has one parameter, it size
-of memory in byte, the limit is 8 bytes. One bit
-must be the integer signal, which says if the
-integer is positive or negative.
-
-#### Unsigned Integer
-
-Unsigned integer is an integet without the signal
-bit.
-
-#### Floating
-
-Is an IEEE 754 16, 32 or 64-bit floating point
-number.
-
-#### Boolean
-
-Have only two possible values: true and false. It
-always have only 1 byte of memory size, the less
-significant bit must be 1 for true and 0 for
-false, the other bits must be 0.
-
-#### Pointer
-
-The pointer category has only one parameter, the
-type of the object for which it points. A pointer
-stores the memory address of the object for which
-it points. A an object of a type of this category
-may not have its memory address taken. Any type
-of this category have a fixed size of memory,
-which is known and defined by the compiler when
-generating the object.
-
-#### Functional
-
-This category has two parameters: the function
-parameter list scope and the functional result
-type, that must be analysed in the same scope
-that the parameters. A functional stores the
-memory address of any compatible executable code
-data.
-
-The fuctional parameters are objects initialised
-before the executable data being actually
-executed. The functional result type is the type
-of the objects that the executable data can
-compute and result in.
-
-Any type of this category have a fixed size of
-memory, which is known and defined by the
-compiler when generating the object.
-
-A type of this category may not be the type of
-anyone of the parameters or be the functional
-result type.
-
-#### Structural
-
-Stuctural is a set of zero or more object that
-constitutes another object. It has one parameter,
-the structural field list scope.
-
-The structural field list scope is a list of
-objects, that must have their value defined to
-the object be considered initialised. The size
-of a structural type is defined based on the size
-of the fields and their alignment. The order of
-the fields must not be changed during the object
-generation.
-
-A type of this category may not be the type of
-anyone of the parameters.
-
-#### Array
-
-This category has two parameters: a size
-expression, which contains its size independently
-if the expression is variable or not; the objects
-type. Let the size expression be _n_ and the
-array type be _t_.
-
-An array is a contiguos sequence of _n_ of type
-_t_. The size of the array is $n \times size
-of t$, if the result of _n_ is variable and
-unknown at compile-time the array size is
-undeterminated and an object with this type is
-not allowed.
-
-A type of this category may not contain itself as
-the second parameter.
-
-#### Unit
-
-This category has no parameters, it stores the
-memory address of an internal structure of the
-compiler that contains metadata of an unit. The
-address of an object of a type of this category
-may not be taken.
-
-#### Type
-
-This category has no parameters, it stores the
-memory address of an internal structure of the
-compiler that contains metadata of a type. The
-address of an object of a type of this category
-may not be taken and the type for which it points
-may not be of this category.
 
 ## Expression Type
 
